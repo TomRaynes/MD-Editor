@@ -18,6 +18,7 @@ mermaid.initialize({
 let saved = '';
 let previewing = false;
 let renderCount = 0;
+let docUrl = null; // file:// URL of the open document
 
 const markDirty = () => window.api?.setDirty(editor.value !== saved);
 editor.addEventListener('input', markDirty);
@@ -26,6 +27,8 @@ editor.addEventListener('input', markDirty);
 async function render(text = editor.value) {
   const out = document.createElement('div');
   out.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  // Relative image/GIF/video/audio paths are relative to the document, not to the app.
+  if (docUrl) for (const el of out.querySelectorAll('[src]')) el.src = new URL(el.getAttribute('src'), docUrl).href;
   // ```mermaid fenced blocks -> diagrams (class diagrams and every other mermaid type)
   for (const code of out.querySelectorAll('code.language-mermaid')) {
     const id = `mermaid-${renderCount++}`;
@@ -187,6 +190,7 @@ editor.addEventListener('scroll', () => { marks.scrollTop = editor.scrollTop; })
 editBtn.addEventListener('click', () => setMode(false));
 previewBtn.addEventListener('click', () => setMode(true));
 
+window.api?.onFile((url) => { docUrl = url; });
 window.api?.onLoad(load);
 window.api?.onReload(reload);
 

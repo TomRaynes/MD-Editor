@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron')
 const fs = require('fs/promises');
 const { watchFile, unwatchFile } = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
 let win;
 let filePath = null;
@@ -34,6 +35,7 @@ function setFile(p, text) {
   if (filePath) unwatchFile(filePath);
   filePath = p;
   diskText = text;
+  win.webContents.send('file', p && pathToFileURL(p).href); // lets the page resolve relative image paths
   if (p) watchFile(p, { interval: 250 }, (curr) => curr.mtimeMs && onDiskChange(p));
 }
 

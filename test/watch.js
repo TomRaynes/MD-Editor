@@ -1,4 +1,5 @@
-// Run with `npm test`: opens a file the way Finder does, changes it from "another app", and checks the window updates live.
+// Run with `npm test`: opens a file the way Finder does, changes it from "another app", and checks the window updates live
+// and that images are found relative to the document.
 const { app } = require('electron');
 const fs = require('fs');
 const os = require('os');
@@ -41,7 +42,15 @@ app.on('browser-window-created', (_, win) => win.once('show', async () => {
   await wait(1000);
   seen.push((await editorText()) === '# Five\n' ? 'reloaded' : 'not-reloaded');
 
-  const ok = seen.join() === 'One,Two,Three,kept,reloaded' && !win.getTitle().includes('•');
+  // A relative image path resolves next to the document, not next to the app.
+  fs.mkdirSync(path.join(path.dirname(file), 'img'));
+  fs.writeFileSync(path.join(path.dirname(file), 'img', 'pic.gif'),
+    Buffer.from('R0lGODlhAQABAIAAAP8AAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64'));
+  fs.writeFileSync(file, '# Six\n\n![pic](img/pic.gif)\n');
+  await wait(1000);
+  seen.push((await win.webContents.executeJavaScript("preview.querySelector('img')?.naturalWidth")) === 1 ? 'image' : 'no-image');
+
+  const ok = seen.join() === 'One,Two,Three,kept,reloaded,image' && !win.getTitle().includes('•');
   console.log('live reload:', seen.join(), ok ? 'PASS' : 'FAIL');
   app.exit(ok ? 0 : 1);
 }));
