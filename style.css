@@ -1,0 +1,197 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --code-bg: #f6f8fa;
+  --accent: #0969da;
+  --find: rgb(255 196 0 / .35);
+  --find-current: rgb(255 140 0 / .7);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --border: #3d444d;
+    --code-bg: #161b22;
+    --accent: #4493f8;
+    --find: rgb(255 196 0 / .25);
+    --find-current: rgb(255 140 0 / .6);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+[hidden] { display: none !important; }
+
+header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+.mode-switch button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  letter-spacing: .01em;
+  cursor: pointer;
+  transition: background-color .15s, color .15s, box-shadow .15s;
+}
+.mode-switch button:hover { color: var(--fg); }
+.mode-switch button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .08);
+}
+.mode-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mode-switch svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.find {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 3px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.find:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.find input {
+  width: 180px;
+  padding: 0 4px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+#find-count {
+  min-width: 62px;
+  padding-right: 4px;
+  text-align: right;
+  font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.find button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.find button:hover { background: var(--code-bg); color: var(--fg); }
+.find button:focus-visible { outline: 2px solid var(--accent); }
+.find svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#edit-wrap, #preview { flex: 1; min-height: 0; overflow: auto; }
+#edit-wrap { position: relative; overflow: hidden; }
+
+/* The textarea and its highlight mirror must lay text out identically. */
+#editor, #editor-marks {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 24px 32px;
+  border: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+#editor {
+  width: 100%;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--fg);
+}
+#editor-marks { overflow: hidden; color: transparent; pointer-events: none; }
+#editor-marks mark { background: var(--find); color: transparent; border-radius: 2px; }
+#editor-marks mark.current { background: var(--find-current); }
+
+::highlight(find) { background-color: var(--find); }
+::highlight(find-current) { background-color: var(--find-current); }
+
+#preview { padding: 24px max(32px, calc((100% - 860px) / 2)); }
+#preview a { color: var(--accent); }
+#preview h1, #preview h2 { border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+#preview code {
+  font: 85%/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--code-bg);
+  padding: .2em .4em;
+  border-radius: 6px;
+}
+#preview pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow: auto; }
+#preview pre code { padding: 0; background: none; }
+#preview blockquote { margin: 0; padding: 0 1em; color: var(--muted); border-left: 4px solid var(--border); }
+#preview table { border-collapse: collapse; }
+#preview th, #preview td { border: 1px solid var(--border); padding: 6px 13px; }
+#preview img { max-width: 100%; }
+
+/* Off-screen but laid out, so mermaid can measure text without flashing over the editor.
+   Mermaid appends its text-measuring <svg>s straight to <body> (not configurable), hence the second selector. */
+#mermaid-sandbox, body > svg { position: fixed; left: -10000px; top: 0; visibility: hidden; }
+
+.mermaid { text-align: center; margin: 16px 0; }
+.mermaid svg { max-width: 100%; height: auto; }
+.mermaid-error {
+  color: #d1242f;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 12px;
+  font-family: ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+}

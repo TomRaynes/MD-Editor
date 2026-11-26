@@ -1,0 +1,28 @@
+{
+  "name": "markdown-renderer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "electron test/smoke.js && electron test/watch.js",
+    "package": "electron-packager . --out=dist --overwrite --icon=build/icon.icns --app-bundle-id=com.mdeditor.app --extend-info=build/Info.plist --ignore=^/dist --ignore=^/test --ignore=^/build --ignore=^/scripts --ignore=^/example\\.md",
+    "postinstall": "node scripts/name-dev-electron.js",
+    "icon": "electron scripts/build-icon.js",
+    "install-app": "sh scripts/install-app.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dompurify": "^3.5.0",
+    "marked": "^18.3.0",
+    "mermaid": "^12.3.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.5.0"
+  },
+  "productName": "MD Editor"
+}
